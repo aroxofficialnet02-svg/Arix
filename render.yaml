@@ -1,0 +1,48 @@
+name: Render 3D Video (Full HD)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Get repo files
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Unzip project
+        run: |
+          unzip -o -q taale_video_code_v3_fullhd_original.zip -d work
+          ls -la work
+
+      - name: Install dependencies
+        working-directory: work/taale_video_code_v3_fullhd_original
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          npm install --silent
+          pip install -q -r requirements.txt
+          playwright install chromium
+          playwright install-deps chromium
+
+      - name: Render Full HD Video
+        working-directory: work/taale_video_code_v3_fullhd_original
+        run: python3 run_all.py
+
+      - name: Upload video.mp4
+        uses: actions/upload-artifact@v4
+        with:
+          name: aroxx-fullhd-video
+          path: work/taale_video_code_v3_fullhd_original/video.mp4
+          retention-days: 7
